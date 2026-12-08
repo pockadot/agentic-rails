@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use or refer to Agentic Rails, please cite it as below."
+title: "Agentic Rails"
+abstract: "Open specs for how AI agents work with people and with each other. Each rail is a small spec with a fixed set of guarantees for one kind of interaction."
+type: software
+authors:
+  - name: "Pockadot LLC"
+repository-code: "https://github.com/pockadot/agentic-rails"
+url: "https://agenticrails.dev"
+license: Apache-2.0
+keywords:
+  - ai-agents
+  - agent-interaction
+  - specification
+  - mcp
+  - a2a

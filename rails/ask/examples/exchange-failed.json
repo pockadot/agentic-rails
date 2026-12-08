@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "exchange_id": "ex_91bd",
+  "link_id": "ln_21c9",
+  "asker": {
+    "session_id": "s_docs",
+    "title": "Write the API guide",
+    "agent": "Docs"
+  },
+  "answerer": {
+    "session_id": "s_billing",
+    "title": "Billing retries",
+    "agent": "Backend"
+  },
+  "state": "failed",
+  "created_at": "2026-12-06T22:10:00Z",
+  "clarify_rounds_left": 3,
+  "end_reason": "timeout",
+  "messages": [
+    {
+      "from": "asker",
+      "kind": "question",
+      "text": "Which webhook events does the retry schedule apply to?",
+      "at": "2026-12-06T22:10:00Z"
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/pockadot/agentic-rails/ask-v1.0.0/rails/ask/schema/ask.v1.schema.json",
+  "title": "Agentic Rails: Ask, version 1",
+  "description": "Operation inputs, operation results, errors and exchange records for the Ask rail, version 1.0.0. See rails/ask/SPEC.md. Every input and result definition is an object at its root once references are inlined. Only keywords that mean the same in draft-07 and 2020-12 are used. Fields beginning with x- are host extensions.",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "description": "Length counts Unicode code points."
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "session_id",
+        "title",
+        "agent"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "agent": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "link_id",
+        "direction",
+        "session",
+        "created_at"
+      ],
+      "properties": {
+        "link_id": {
+          "$ref": "#/definitions/id"
+        },
+        "direction": {
+          "enum": [
+            "outgoing",
+            "incoming"
+          ],
+          "description": "outgoing: the caller can ask this session. incoming: this session can ask the caller."
+        },
+        "session": {
+          "$ref": "#/definitions/session"
+        },
+        "created_at": {
+          "$ref": "#/definitions/timestamp"
+        }
+      }
+    },
+    "link_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "session",
+        "state",
+        "at"
+      ],
+      "properties": {
+        "session": {
+          "$ref": "#/definitions/session"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "declined"
+          ]
+        },
+        "at": {
+          "$ref": "#/definitions/timestamp"
+        }
+      },
+      "description": "A link request by the caller that is waiting for the owner or was declined."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "exchanges_per_request",
+        "clarify_rounds_per_exchange",
+        "exchanges_left",
+        "exchange_timeout_seconds"
+      ],
+      "properties": {
+        "exchanges_per_request": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clarify_rounds_per_exchange": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exchanges_left": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Exchanges the caller can still start in the current owner request."
+        },
+        "exchange_timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "from",
+        "kind",
+        "text",
+        "at"
+      ],
+      "properties": {
+        "from": {
+          "enum": [
+            "asker",
+            "answerer",
+            "owner"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "question",
+            "clarify",
+            "reply",
+            "answer",
+            "note"
+          ]
+        },
+        "text": {
+          "$ref": "#/definitions/text"
+        },
+        "at": {
+          "$ref": "#/definitions/timestamp"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "from": {
+              "const": "asker"
+            },
+            "kind": {
+              "enum": [
+                "question",
+                "reply"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "from": {
+              "const": "answerer"
+            },
+            "kind": {
+              "enum": [
+                "clarify",
+                "answer"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "from": {
+              "const": "owner"
+            },
+            "kind": {
+              "const": "note"
+            }
+          }
+        }
+      ]
+    },
+    "exchange": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "version",
+        "exchange_id",
+        "link_id",
+        "asker",
+        "answerer",
+        "state",
+        "created_at",
+        "clarify_rounds_left",
+        "messages"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "exchange_id": {
+          "$ref": "#/definitions/id"
+        },
+        "link_id": {
+          "$ref": "#/definitions/id"
+        },
+        "asker": {
+          "$ref": "#/definitions/session"
+        },
+        "answerer": {
+          "$ref": "#/definitions/session"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "answering",
+            "needs_input",
+            "answered",
+            "cancelled",
+            "failed"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/definitions/timestamp"
+        },
+        "clarify_rounds_left": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_reason": {
+          "enum": [
+            "cancelled_by_asker",
+            "cancelled_by_owner",
+            "link_removed",
+            "session_closed",
+            "no_reply",
+            "timeout"
+          ],
+          "description": "Present when state is cancelled or failed."
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/message"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "cancelled",
+              "failed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "end_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "end_reason"
+          ]
+        }
+      }
+    },
+    "links_list_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {}
+    },
+    "links_list_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "links",
+        "requests",
+        "limits"
+      ],
+      "properties": {
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/link"
+          }
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/link_request"
+          }
+        },
+        "limits": {
+          "$ref": "#/definitions/limits"
+        }
+      }
+    },
+    "links_request_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "session_id",
+        "reason",
+        "request_id"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Shown to the owner on the approval prompt, marked as written by an agent."
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "links_request_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "decision"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "approved",
+            "declined",
+            "pending"
+          ],
+          "description": "pending: the host returned before the owner decided. Check links_list later."
+        },
+        "link": {
+          "$ref": "#/definitions/link"
+        }
+      },
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "link"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "link"
+          ]
+        }
+      }
+    },
+    "ask_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "link_id",
+        "question",
+        "request_id"
+      ],
+      "properties": {
+        "link_id": {
+          "$ref": "#/definitions/id"
+        },
+        "question": {
+          "$ref": "#/definitions/text"
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "ask_result": {
+      "$ref": "#/definitions/exchange"
+    },
+    "exchange_get_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "exchange_id"
+      ],
+      "properties": {
+        "exchange_id": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "exchange_get_result": {
+      "$ref": "#/definitions/exchange"
+    },
+    "exchange_reply_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "exchange_id",
+        "text",
+        "kind",
+        "request_id"
+      ],
+      "properties": {
+        "exchange_id": {
+          "$ref": "#/definitions/id"
+        },
+        "text": {
+          "$ref": "#/definitions/text"
+        },
+        "kind": {
+          "enum": [
+            "answer",
+            "clarify",
+            "reply"
+          ],
+          "description": "answer and clarify are for the answerer. reply is for the asker answering a clarifying question."
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "exchange_reply_result": {
+      "$ref": "#/definitions/exchange"
+    },
+    "exchange_cancel_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "exchange_id",
+        "request_id"
+      ],
+      "properties": {
+        "exchange_id": {
+          "$ref": "#/definitions/id"
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "exchange_cancel_result": {
+      "$ref": "#/definitions/exchange"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "enum": [
+                "invalid_input",
+                "not_found",
+                "self_link",
+                "already_linked",
+                "not_linked",
+                "link_removed",
+                "budget_exhausted",
+                "clarify_limit",
+                "relay_not_allowed",
+                "queue_full",
+                "rate_limited",
+                "wrong_role",
+                "exchange_closed",
+                "request_id_conflict"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^x_[a-z0-9_]+$"
+            }
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  },
+  "$ref": "#/definitions/exchange"
+}

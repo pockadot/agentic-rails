@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "exchange_id": "ex_7f3a",
+  "link_id": "ln_21c9",
+  "asker": {
+    "session_id": "s_docs",
+    "title": "Write the API guide",
+    "agent": "Docs"
+  },
+  "answerer": {
+    "session_id": "s_billing",
+    "title": "Billing retries",
+    "agent": "Backend"
+  },
+  "state": "answered",
+  "created_at": "2026-12-06T21:04:11Z",
+  "clarify_rounds_left": 2,
+  "messages": [
+    {
+      "from": "asker",
+      "kind": "question",
+      "text": "What is the retry schedule for failed invoice webhooks?",
+      "at": "2026-12-06T21:04:11Z"
+    },
+    {
+      "from": "answerer",
+      "kind": "clarify",
+      "text": "Do you mean the delivery retries or the payment retries?",
+      "at": "2026-12-06T21:05:02Z"
+    },
+    {
+      "from": "asker",
+      "kind": "reply",
+      "text": "Delivery retries.",
+      "at": "2026-12-06T21:05:40Z"
+    },
+    {
+      "from": "answerer",
+      "kind": "answer",
+      "text": "Up to 8 attempts over 3 days with exponential backoff, starting at 1 minute.",
+      "at": "2026-12-06T21:06:15Z"
+    }
+  ]
+}

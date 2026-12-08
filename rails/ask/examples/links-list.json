@@ -1,0 +1,31 @@
+{
+  "links": [
+    {
+      "link_id": "ln_21c9",
+      "direction": "outgoing",
+      "session": {
+        "session_id": "s_billing",
+        "title": "Billing retries",
+        "agent": "Backend"
+      },
+      "created_at": "2026-12-06T21:03:58Z"
+    }
+  ],
+  "requests": [
+    {
+      "session": {
+        "session_id": "s_design",
+        "title": "Checkout redesign",
+        "agent": "Design"
+      },
+      "state": "pending",
+      "at": "2026-12-06T21:20:00Z"
+    }
+  ],
+  "limits": {
+    "exchanges_per_request": 8,
+    "clarify_rounds_per_exchange": 3,
+    "exchanges_left": 7,
+    "exchange_timeout_seconds": 900
+  }
+}
